@@ -232,6 +232,11 @@ systemctl enable systemd-networkd.service
 python3 -m pip install --break-system-packages \
   --force-reinstall --no-cache-dir --no-binary pyyaml pyyaml
 
+echo "Log: (chroot) Install star-tracker-software from repository..."
+python3 -m pip install --break-system-packages --no-cache-dir \
+    "oresat-star-tracker @ git+https://github.com/oresat/oresat-star-tracker-software@master"
+
+
 ##############################################################################
 echo "Log: (chroot) add oresat device trees to /boot"
 dtb_dirs=(/boot/dtbs/*)
