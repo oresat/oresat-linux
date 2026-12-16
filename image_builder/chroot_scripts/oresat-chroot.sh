@@ -232,13 +232,14 @@ systemctl enable systemd-networkd.service
 python3 -m pip install --break-system-packages \
   --force-reinstall --no-cache-dir --no-binary pyyaml pyyaml
 
-echo "Log: (chroot) Install star-tracker-software from repository..."
-python3 -m pip install --break-system-packages --no-cache-dir \
+##############################################################################
+#Maybe temporary until PyPi oresat-star-tracker becomes available
+if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
+  echo "Log: (chroot) Install star-tracker-software from repository..."
+  python3 -m pip install --break-system-packages --no-cache-dir --prefer-binary \
     "oresat-star-tracker @ git+https://github.com/oresat/oresat-star-tracker-software@master"
 
-##############################################################################
-
-if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
+  #Maybe keep this in anyways to build prucam deb...
   echo "Log: (chroot) build and install prucam-ar013x"
 
   prucam_dir="/tmp/oresat-prucam-ar013x"
@@ -255,6 +256,13 @@ if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
   rm -rf "${prucam_dir}"
   echo "prucam" >/etc/modules-load.d/prucam.conf
 fi
+
+##############################################################################
+#Get AT86RF215 UHF stuff for ESI
+#echo "Log: (chroot) Install oresat-at86rf215-driver for ESI..."
+
+#at86_dir="/tmp/oresat-at86rf215-driver"
+#git clone https://github.com/oresat/oresat-at86rf215-driver@esi "{oresat-at86rf215-driver}"
 
 
 ##############################################################################

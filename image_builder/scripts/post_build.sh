@@ -110,7 +110,7 @@ LABEL linux
 KERNEL /vmlinuz-${kernel_version}
 INITRD /initrd.img-${kernel_version}
 FDT /dtbs/${kernel_version}/${fdt}
-APPEND console=ttyS0,115200 root=/dev/mmcblk0p2 rw rootwait
+APPEND console=ttyS0,115200 root=/dev/mmcblk\${devnum}p2 rw rootwait
 __EOF__
 
 if [ -n "${oresat_boot_overlays}" ]; then
