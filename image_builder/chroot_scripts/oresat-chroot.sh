@@ -105,6 +105,8 @@ echo "Log: (chroot) add OreSat OLAF app daemon"
 cat <<__EOF__ >"/etc/systemd/system/${rfs_hostname}d.service"
 [Unit]
 Description=OreSat Linux App
+Requires=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device
 
 [Service]
 Type=simple
