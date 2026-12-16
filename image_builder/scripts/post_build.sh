@@ -113,6 +113,23 @@ FDT /dtbs/${kernel_version}/${fdt}
 APPEND console=ttyS0,115200 root=/dev/mmcblk0p2 rw rootwait
 __EOF__
 
+# add device tree overlays listed in the board config
+fdtoverlays=""
+for overlay in ${oresat_boot_overlays}; do
+  overlay_src="${root_fs}/lib/firmware/${overlay}"
+  if [ ! -f "${overlay_src}" ]; then
+    echo "ERROR: (post-build) overlay ${overlay} missing from rootfs /lib/firmware"
+    exit 1
+  fi
+  mkdir -p "${boot_fs}/overlays/${kernel_version}"
+  cp -v "${overlay_src}" "${boot_fs}/overlays/${kernel_version}/"
+  fdtoverlays="${fdtoverlays} /overlays/${kernel_version}/${overlay}"
+done
+
+if [ -n "${fdtoverlays}" ]; then
+  sed -i "/^FDT /i FDTOVERLAYS${fdtoverlays}" "${boot_fs}/extlinux/extlinux.conf"
+fi
+
 if [ ! -f ./genimage.cfg ]; then
   echo "ERROR: (post-build) genimage configuration missing"
   exit 1

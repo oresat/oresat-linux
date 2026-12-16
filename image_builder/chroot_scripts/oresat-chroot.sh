@@ -236,6 +236,26 @@ echo "Log: (chroot) Install star-tracker-software from repository..."
 python3 -m pip install --break-system-packages --no-cache-dir \
     "oresat-star-tracker @ git+https://github.com/oresat/oresat-star-tracker-software@master"
 
+##############################################################################
+
+if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
+  echo "Log: (chroot) build and install prucam-ar013x"
+
+  prucam_dir="/tmp/oresat-prucam-ar013x"
+  git clone https://github.com/oresat/oresat-prucam-ar013x "${prucam_dir}"
+
+  (cd "${prucam_dir}" && bash -e ./makedeb.sh)
+  apt-get install -y "${prucam_dir}"/prucam-ar013x_*_armhf.deb
+
+  if ! dkms status -m prucam-ar013x | grep -q installed; then
+    echo "ERROR: (chroot) prucam kernel module failed to build"
+    exit 1
+  fi
+
+  rm -rf "${prucam_dir}"
+  echo "prucam" >/etc/modules-load.d/prucam.conf
+fi
+
 
 ##############################################################################
 echo "Log: (chroot) add oresat device trees to /boot"
