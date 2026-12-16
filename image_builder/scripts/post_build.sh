@@ -115,7 +115,7 @@ __EOF__
 
 if [ -n "${oresat_boot_overlays}" ]; then
   cp -v "${root_fs}/lib/firmware/${oresat_boot_overlays}" "${boot_fs}"
-  echo "FDTOVERLAYS /${oresat_boot_overlays}" >>"${boot_fs}/extlinux/extlinux.conf"
+  echo "#FDTOVERLAYS /${oresat_boot_overlays}" >>"${boot_fs}/extlinux/extlinux.conf"
 fi
 
 if [ ! -f ./genimage.cfg ]; then
