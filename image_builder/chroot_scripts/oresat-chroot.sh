@@ -235,37 +235,25 @@ python3 -m pip install --break-system-packages \
   --force-reinstall --no-cache-dir --no-binary pyyaml pyyaml
 
 ##############################################################################
-#Maybe temporary until PyPi oresat-star-tracker becomes available
+#Maybe keep this in anyways to build prucam deb...
+#https://debian.oresat.org/debian/ already includes prucam deb version 1.1.0-0
 if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
-  echo "Log: (chroot) Install star-tracker-software from repository..."
-  python3 -m pip install --break-system-packages --no-cache-dir --prefer-binary \
-    "oresat-star-tracker @ git+https://github.com/oresat/oresat-star-tracker-software@master"
+    echo "Log: (chroot) build and install prucam-ar013x"
 
-  #Maybe keep this in anyways to build prucam deb...
-  echo "Log: (chroot) build and install prucam-ar013x"
+    prucam_dir="/tmp/oresat-prucam-ar013x"
+    git clone https://github.com/oresat/oresat-prucam-ar013x "${prucam_dir}"
 
-  prucam_dir="/tmp/oresat-prucam-ar013x"
-  git clone https://github.com/oresat/oresat-prucam-ar013x "${prucam_dir}"
+    (cd "${prucam_dir}" && bash -e ./makedeb.sh)
+    apt-get install -y "${prucam_dir}"/prucam-ar013x_*_armhf.deb
 
-  (cd "${prucam_dir}" && bash -e ./makedeb.sh)
-  apt-get install -y "${prucam_dir}"/prucam-ar013x_*_armhf.deb
+    if ! dkms status -m prucam-ar013x | grep -q installed; then
+        echo "ERROR: (chroot) prucam kernel module failed to build"
+        exit 1
+    fi
 
-  if ! dkms status -m prucam-ar013x | grep -q installed; then
-    echo "ERROR: (chroot) prucam kernel module failed to build"
-    exit 1
-  fi
-
-  rm -rf "${prucam_dir}"
-  echo "prucam" >/etc/modules-load.d/prucam.conf
+    rm -rf "${prucam_dir}"
+    echo "prucam" >/etc/modules-load.d/prucam.conf
 fi
-
-##############################################################################
-#Get AT86RF215 UHF stuff for ESI
-#echo "Log: (chroot) Install oresat-at86rf215-driver for ESI..."
-
-#at86_dir="/tmp/oresat-at86rf215-driver"
-#git clone https://github.com/oresat/oresat-at86rf215-driver@esi "{oresat-at86rf215-driver}"
-
 
 ##############################################################################
 echo "Log: (chroot) add oresat device trees to /boot"

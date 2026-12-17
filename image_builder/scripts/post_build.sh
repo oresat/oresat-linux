@@ -98,12 +98,11 @@ else
   fdt="am335x-pocketbeagle.dtb"
 fi
 
-if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
-    echo "Log: (post-build) configuring extlinux"
-    cp -v "${root_fs}/boot/dtbs/${kernel_version}/${fdt}" "${boot_fs}/dtbs/${kernel_version}"
+echo "Log: (post-build) configuring extlinux"
+cp -v "${root_fs}/boot/dtbs/${kernel_version}/${fdt}" "${boot_fs}/dtbs/${kernel_version}"
 
-    mkdir -p "${boot_fs}/extlinux"
-    cat <<__EOF__ >"${boot_fs}/extlinux/extlinux.conf"
+mkdir -p "${boot_fs}/extlinux"
+cat <<__EOF__ >"${boot_fs}/extlinux/extlinux.conf"
 TIMEOUT 1
 DEFAULT linux
 
@@ -114,11 +113,15 @@ FDT /dtbs/${kernel_version}/${fdt}
 APPEND console=ttyS0,115200 root=/dev/mmcblk0p2 rw rootwait
 __EOF__
 
+###############################################################################################
+#temporary solution to prucam .dtbo file movement
+if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
     if [ -n "${oresat_boot_overlays}" ]; then
       cp -v "${root_fs}/lib/firmware/${oresat_boot_overlays}" "${boot_fs}"
       echo "#FDTOVERLAYS /${oresat_boot_overlays}" >>"${boot_fs}/extlinux/extlinux.conf"
     fi
 fi
+###############################################################################################
 
 if [ ! -f ./genimage.cfg ]; then
   echo "ERROR: (post-build) genimage configuration missing"
